@@ -77,7 +77,7 @@
 | `.github/required-packages.txt` | `defconfig` 后必选包与禁装包校验 |
 | `configs/rtl9617c.config` | 当前精简固件包列表（PON / PE / QoS v2 / IPTV v2 / 温度 / 中文） |
 | `configs/release.config` | 不追加额外包（依赖由核心包自动带入） |
-| `diy-part1.sh` | 追加 `rtl9617c-toys` feed；关闭 homeproxy / zerotier / gecoosac 等外部插件拉取 |
+| `diy-part1.sh` | 追加 `rtl9617c-toys` feed |
 | `diy-part2.sh` | 设置默认时区 `Asia/Shanghai` 与三个国内 NTP |
 | `.config` | 与 `configs/rtl9617c.config` 同步的兜底配置 |
 
