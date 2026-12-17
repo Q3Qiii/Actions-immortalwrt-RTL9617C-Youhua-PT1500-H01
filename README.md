@@ -1,4 +1,4 @@
-# Actions-OpenWrt-RTL9617C-H01
+# Actions-immortalwrt-RTL9617C-Youhua-PT1500-H01
 
 用 GitHub Actions 在线编译 **友华 PT1500-H01（2.5G）** 的 ImmortalWrt 固件。本仓库只是 Actions 配置仓库，固件源码来自 [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt)（`master` 分支，Linux 6.18，Realtek RTL9617C 原生支持）。
 

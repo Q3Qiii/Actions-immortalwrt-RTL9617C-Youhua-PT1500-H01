@@ -4,7 +4,7 @@
 # File name: diy-part1.sh
 # Description: RTL9617C OpenWrt DIY script part 1（在 feeds update 之前运行，cwd = openwrt 根目录）
 #
-# 本仓库（Actions-OpenWrt-RTL9617C-H01）用途：
+# 本仓库（Actions-immortalwrt-RTL9617C-Youhua-PT1500-H01）用途：
 #   把 crysister/rtl9617c-immortalwrt（master）编成 PT1500-H01 固件，内置：
 #     - crysister 核心：PON / PE / QoS-v2 / IPTV-v2（来自 feeds/rtl9617c）
 #     - luci-app-rtl9617c-status-temp（来自 feeds/rtl9617c_toys）
