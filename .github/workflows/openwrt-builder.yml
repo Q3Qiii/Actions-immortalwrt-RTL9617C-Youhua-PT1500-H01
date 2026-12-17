@@ -466,7 +466,7 @@ jobs:
         if [ -n "$MISS" ]; then
           echo "::error::defconfig 之后这些包没有生效:$MISS"
           echo "::error::先排除「清单写了本分支没有的包」——检查 .github/required-packages.txt"
-          echo "::error::再排查依赖不满足 / 源码没拉到（diy-part1.sh 的 clone 段与开关）"
+          echo "::error::再排查依赖不满足 / 源码没拉到（检查 feeds.conf.default 与 diy-part1.sh 的 feed 追加）"
           exit 1
         fi
         if [ -n "$BAD" ]; then
