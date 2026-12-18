@@ -82,6 +82,15 @@ if [ ! -d "$PKG_DIR/$CS_PKG" ]; then
     if [ -d "$CS_SRC/$CS_PKG" ]; then
       cp -r "$CS_SRC/$CS_PKG" "$PKG_DIR/"
       echo "✅ 已从 rtl9617c-toys 复制 $CS_PKG 到 $PKG_DIR"
+      # 上游该 Makefile 缺少 "call BuildPackage" 字样（只有 include luci.mk），
+      # 而 OpenWrt include/scan.mk 是靠 `grep 'call (BuildPackage|...)'` 文本匹配
+      # 来索引包的，缺这一行会导致整包（含 i18n 包）不被 scan/feeds 收录。
+      # status-temp 能进索引，正是因为它末尾有 "# call BuildPackage ..." 注释。
+      CS_MK="$PKG_DIR/$CS_PKG/Makefile"
+      if [ -f "$CS_MK" ] && ! grep -q 'call BuildPackage' "$CS_MK"; then
+        printf '\n# call BuildPackage - OpenWrt buildroot signature\n' >> "$CS_MK"
+        echo "✅ 已补齐 $CS_PKG/Makefile 的 BuildPackage 标记（scan.mk 依赖此行索引）"
+      fi
     else
       echo "::error::$CS_SRC 中找不到 $CS_PKG"
     fi
