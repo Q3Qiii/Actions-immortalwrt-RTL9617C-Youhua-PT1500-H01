@@ -16,9 +16,10 @@
 | `luci-app-rtl9617c-qos-v2` | QoS v2：首包 DPI、8-VoQ 硬件队列、POL2 限速与审计 |
 | `luci-app-rtl9617c-iptv-v2` | IPTV v2 融合中心；自动带入 `rtl9617c-iptv-msd`、`rtl9617c-iptv-m2u-joiner`、`rtp2httpd`、`msd_lite`、`udpxy`、`omcproxy` |
 
-### 状态概览与中文
+### 状态概览（温度 / 客户端统计）与中文
 
 - `luci-app-rtl9617c-status-temp` + `luci-i18n-rtl9617c-status-temp-zh-cn`：在 LuCI「状态 → 概览」显示 SoC/CPU 实时温度（来自 [crysister/rtl9617c-toys](https://github.com/crysister/rtl9617c-toys) feed）
+- `luci-app-rtl9617c-client-stats` + `luci-i18n-rtl9617c-client-stats-zh-cn`：在「状态 → 概览」的 DHCP 租约表追加 **IPv6 地址 / 上行速率 / 下行速率 / 累计流量** 四列。数据取自硬件 host-police 计数器（`/sys/kernel/debug/rtl9617c_te/hostpol`），由进程内 ucode RPC 读取，**L3 硬件加速（PE offload）开启时统计依然准确**；运行时包装 `view.status.include.40_dhcp`，不修改 `feeds/luci` 源码（同样来自 `rtl9617c-toys` feed）
 - 中文界面：`CONFIG_LUCI_LANG_zh_Hans=y`，包含基础、防火墙、软件包管理及各 RTL9617C 插件的中文语言包
 - 主题：仅使用 LuCI 默认 Bootstrap，不安装 Argon 或其他额外主题
 
@@ -75,7 +76,7 @@
 | `.github/actions/build-env/action.yml` | 构建环境（apt 依赖、clang/lld/llvm、Rust musl 目标、时区等） |
 | `.github/scripts/toolchain-fingerprint.sh` | 工具链缓存指纹计算 |
 | `.github/required-packages.txt` | `defconfig` 后必选包与禁装包校验 |
-| `configs/rtl9617c.config` | 当前精简固件包列表（PON / PE / QoS v2 / IPTV v2 / 温度 / 中文） |
+| `configs/rtl9617c.config` | 当前精简固件包列表（PON / PE / QoS v2 / IPTV v2 / 温度 / 客户端统计 / 中文） |
 | `configs/release.config` | 不追加额外包（依赖由核心包自动带入） |
 | `diy-part1.sh` | 追加 `rtl9617c-toys` feed |
 | `diy-part2.sh` | 设置默认时区 `Asia/Shanghai` 与三个国内 NTP |
@@ -91,7 +92,7 @@
 
 - [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) —— 固件主源码（ImmortalWrt，Linux 6.18）
 - [crysister/rtl9617c-packages](https://github.com/crysister/rtl9617c-packages) —— 核心插件 feed（PON/PE/QoS/IPTV 等）
-- [crysister/rtl9617c-toys](https://github.com/crysister/rtl9617c-toys) —— 轻量挂件 feed（状态温度等）
+- [crysister/rtl9617c-toys](https://github.com/crysister/rtl9617c-toys) —— 轻量挂件 feed（状态温度、客户端流量统计等）
 - [lyq1996/rtl9617c-uboot](https://github.com/lyq1996/rtl9617c-uboot)、[lyq1996/rtl9617c-migration-tools](https://github.com/lyq1996/rtl9617c-migration-tools)、[lyq1996/rtl9617c-factory](https://github.com/lyq1996/rtl9617c-factory) —— 刷机 U-Boot、迁移工具与 factory 镜像工具（本仓库不构建它们）
 
 ## 致谢

@@ -9,8 +9,10 @@ luci-app-rtl9617c-pe
 luci-app-rtl9617c-qos-v2
 luci-app-rtl9617c-iptv-v2
 
-# 状态温度挂件
+# 状态温度 / 客户端统计挂件
+luci-mod-status
 luci-app-rtl9617c-status-temp
+luci-app-rtl9617c-client-stats
 
 # 中文界面
 luci-i18n-base-zh-cn
@@ -21,6 +23,7 @@ luci-i18n-rtl9617c-pe-zh-cn
 luci-i18n-rtl9617c-qos-v2-zh-cn
 luci-i18n-rtl9617c-iptv-v2-zh-cn
 luci-i18n-rtl9617c-status-temp-zh-cn
+luci-i18n-rtl9617c-client-stats-zh-cn
 
 # 防撞车
 !luci-app-rtl9617c-qos
