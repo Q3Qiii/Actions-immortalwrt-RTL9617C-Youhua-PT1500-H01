@@ -65,6 +65,30 @@ clone() {  # clone <url> <dir> [branch]
   return 1
 }
 
+# ---------------------------------------------------------
+# 兜底：直接克隆 luci-app-rtl9617c-client-stats
+# 原因：上游 rtl9617c_toys 的 feeds 索引可能漏收该包（2026-12-18 的 run#50211418416
+#   中 toys.index 只有 pon-bridge / status-temp），包没进 package/feeds 后
+#   CONFIG_PACKAGE_luci-app-rtl9617c-client-stats 会被 defconfig 直接丢弃。
+#   这里把包直接放进 package/custom，绕开 feed 索引，包名与校验清单保持一致。
+# 注：若上游 feed 将来正常收录同名包，package/custom 优先，构建只会给出
+#   duplicate package 提示，不影响产物。
+# ---------------------------------------------------------
+CS_PKG="luci-app-rtl9617c-client-stats"
+if [ ! -d "$PKG_DIR/$CS_PKG" ]; then
+  CS_SRC="$PKG_DIR/.${CS_PKG}-src"
+  rm -rf "$CS_SRC"
+  if clone https://github.com/crysister/rtl9617c-toys.git "$CS_SRC" main; then
+    if [ -d "$CS_SRC/$CS_PKG" ]; then
+      cp -r "$CS_SRC/$CS_PKG" "$PKG_DIR/"
+      echo "✅ 已从 rtl9617c-toys 复制 $CS_PKG 到 $PKG_DIR"
+    else
+      echo "::error::$CS_SRC 中找不到 $CS_PKG"
+    fi
+    rm -rf "$CS_SRC"
+  fi
+fi
+
 echo "=========================================="
 echo "diy-part1.sh 完成"
 echo "=========================================="
