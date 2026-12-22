@@ -36,10 +36,10 @@ on:
       soc:
         description: 'SoC 平台'
         required: true
-        default: 'rtl9617c'
+        default: 'taurus'
         type: choice
         options:
-          - rtl9617c
+          - taurus
       force_rebuild:
         description: '强制重编（忽略已有缓存）'
         required: true
@@ -58,7 +58,7 @@ env:
   # 默认走 lyq1996/rtl9617c-openwrt；crysister 为 ImmortalWrt 树；fork 指你自己的镜像
   REPO_URL: ${{ github.event.inputs.source == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || 'https://github.com/lyq1996/rtl9617c-openwrt') }}
   REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'master' || 'refactor') }}
-  SOC: ${{ github.event.inputs.soc || 'rtl9617c' }}
+  SOC: ${{ github.event.inputs.soc || 'taurus' }}
   FORCE_REBUILD: ${{ github.event.inputs.force_rebuild || 'false' }}
   TZ: Asia/Shanghai
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -87,7 +87,7 @@ jobs:
         echo "Runner  : $(lsb_release -ds 2>/dev/null || echo unknown)"
         echo "=========================================="
         case "${SOC}" in
-          rtl9617c) ;;
+          taurus) ;;
           *) echo "::error::不支持的 SoC: ${SOC}"; exit 1 ;;
         esac
         if [ ! -e "configs/${SOC}.config" ]; then

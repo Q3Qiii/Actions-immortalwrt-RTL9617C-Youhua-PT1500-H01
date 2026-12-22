@@ -12,7 +12,7 @@
 #
 #   固件明确不含：frpc / zerotier / homeproxy / passwall2 / openclash /
 #   mosdns / lucky / gecoosac / upnp / argon 主题。
-#   对应配置见 configs/rtl9617c.config 第 6 节（is not set）。
+#   对应配置见 configs/taurus.config 第 6 节（is not set）。
 #
 
 set -o pipefail
@@ -24,7 +24,9 @@ echo "=========================================="
 # 修复 crysister/rtl9617c-immortalwrt 上游 image/Makefile 中的包名拼写错误：
 # net/conntrack-tools 只产出 conntrack / conntrackd，没有名为 conntrack-tools 的包，
 # 在 PER_DEVICE_ROOTFS=y 下会导致最后 apk 组装 rootfs 报 "conntrack-tools (no such package)"。
-IMG_MK="target/linux/rtl9617c/image/Makefile"
+# 上游已把 target 目录改名为 taurus（Realtek Taurus 家族），兼容旧名回退
+IMG_MK="target/linux/taurus/image/Makefile"
+[ -f "$IMG_MK" ] || IMG_MK="target/linux/rtl9617c/image/Makefile"
 if [ -f "$IMG_MK" ] && grep -qw 'conntrack-tools' "$IMG_MK"; then
   sed -i 's/\bconntrack-tools\b/conntrack/g' "$IMG_MK"
   echo "✅ 已修正 $IMG_MK 中的 conntrack-tools -> conntrack"
@@ -46,7 +48,7 @@ fi
 # 外部插件拉取工具（预留）
 # 以后需要从 GitHub 拉某个插件进固件时复用此函数，例如：
 #   clone https://github.com/owner/repo "$PKG_DIR/luci-app-xxx" master
-# 拉完后记得在 configs/rtl9617c.config 里把对应 CONFIG_PACKAGE_*=y 打开。
+# 拉完后记得在 configs/taurus.config 里把对应 CONFIG_PACKAGE_*=y 打开。
 # ---------------------------------------------------------
 clone() {  # clone <url> <dir> [branch]
   local url="$1" dir="$2" br="$3"

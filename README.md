@@ -46,7 +46,7 @@
 | `soc` | `rtl9617c` | 平台 |
 | `profile` | `youhua_pt1500_h01_2p5g` | PT1500-H01 |
 | `profile_custom` | 留空 | 自定义机型才填 |
-| `config_file` | `auto` | 使用 `configs/rtl9617c.config` |
+| `config_file` | `auto` | 使用 `configs/taurus.config` |
 | `upload_release` | `true` | 发布 Release；只想下 Artifacts 选 `false` |
 | `reuse_toolchain` | `true` | 命中缓存则跳过工具链编译 |
 
@@ -63,7 +63,7 @@
 
 ### 后续加插件
 
-- **feed 中已有插件**：在 `configs/rtl9617c.config` 增加 `CONFIG_PACKAGE_xxx=y`（需要中文再加 `luci-i18n-xxx-zh-cn=y`），提交后重新 Run workflow；需要时同步加入 `.github/required-packages.txt` 校验清单。
+- **feed 中已有插件**：在 `configs/taurus.config` 增加 `CONFIG_PACKAGE_xxx=y`（需要中文再加 `luci-i18n-xxx-zh-cn=y`），提交后重新 Run workflow；需要时同步加入 `.github/required-packages.txt` 校验清单。
 - **feed 中没有的插件**：在 `diy-part1.sh` 里 clone 到 `package/custom` 或追加 feed，再重新构建。
 - 依赖的内核模块 / LuCI 依赖由包自身 `DEPENDS` 自动带入。
 
@@ -76,11 +76,11 @@
 | `.github/actions/build-env/action.yml` | 构建环境（apt 依赖、clang/lld/llvm、Rust musl 目标、时区等） |
 | `.github/scripts/toolchain-fingerprint.sh` | 工具链缓存指纹计算 |
 | `.github/required-packages.txt` | `defconfig` 后必选包与禁装包校验 |
-| `configs/rtl9617c.config` | 当前精简固件包列表（PON / PE / QoS v2 / IPTV v2 / 温度 / 客户端统计 / 中文） |
+| `configs/taurus.config` | 当前精简固件包列表（PON / PE / QoS v2 / IPTV v2 / 温度 / 客户端统计 / 中文） |
 | `configs/release.config` | 不追加额外包（依赖由核心包自动带入） |
 | `diy-part1.sh` | 追加 `rtl9617c-toys` feed |
 | `diy-part2.sh` | 设置默认时区 `Asia/Shanghai` 与三个国内 NTP |
-| `.config` | 与 `configs/rtl9617c.config` 同步的兜底配置 |
+| `.config` | 与 `configs/taurus.config` 同步的兜底配置 |
 
 ## 编译依赖说明
 
