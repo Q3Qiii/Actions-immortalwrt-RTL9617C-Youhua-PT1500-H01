@@ -83,26 +83,27 @@ on:
 
 env:
   BUILD_ROOT: /workdir
-  # 默认走 lyq1996/rtl9617c-openwrt；crysister 为 ImmortalWrt 树；fork 指你自己的镜像
-  SOURCE: ${{ github.event.inputs.source || 'crysister/rtl9617c-immortalwrt' }}
-  REPO_URL: ${{ github.event.inputs.source == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || 'https://github.com/lyq1996/rtl9617c-openwrt') }}
-  REPO_BRANCH: ${{ (github.event.inputs.branch && github.event.inputs.branch != 'auto') && github.event.inputs.branch || (github.event.inputs.source == 'crysister/rtl9617c-immortalwrt' && 'master' || 'refactor') }}
+  # 参数来源优先级：repository_dispatch 的 client_payload → workflow_dispatch 的 inputs → 默认值
+  # ⚠ dispatch 事件下 github.event.inputs 为空，必须读 client_payload，否则会回落默认、拉错源码
+  SOURCE: ${{ github.event.client_payload.source || github.event.inputs.source || 'crysister/rtl9617c-immortalwrt' }}
+  REPO_URL: ${{ (github.event.client_payload.source || github.event.inputs.source || 'crysister/rtl9617c-immortalwrt') == 'fork' && 'https://github.com/jsntit/rtl9617c-openwrt' || ((github.event.client_payload.source || github.event.inputs.source || 'crysister/rtl9617c-immortalwrt') == 'crysister/rtl9617c-immortalwrt' && 'https://github.com/crysister/rtl9617c-immortalwrt' || 'https://github.com/lyq1996/rtl9617c-openwrt') }}
+  REPO_BRANCH: ${{ ((github.event.client_payload.branch || github.event.inputs.branch) && (github.event.client_payload.branch || github.event.inputs.branch) != 'auto') && (github.event.client_payload.branch || github.event.inputs.branch) || ((github.event.client_payload.source || github.event.inputs.source || 'crysister/rtl9617c-immortalwrt') == 'crysister/rtl9617c-immortalwrt' && 'master' || 'refactor') }}
 
   FEEDS_CONF: ''
   CONFIG_FILE: .config
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
 
-  SOC: ${{ github.event.inputs.soc || 'taurus' }}
+  SOC: ${{ github.event.client_payload.soc || github.event.inputs.soc || 'taurus' }}
   # 机型：下拉选择优先，profile_custom 填了则覆盖（用于 all 之外的临时机型）
-  PROFILE: ${{ github.event.inputs.profile_custom || github.event.inputs.profile || 'youhua_pt1500_h01_2p5g' }}
-  CONFIG_NAME: ${{ github.event.inputs.config_file || 'auto' }}
+  PROFILE: ${{ github.event.client_payload.profile_custom || github.event.inputs.profile_custom || github.event.client_payload.profile || github.event.inputs.profile || 'youhua_pt1500_h01_2p5g' }}
+  CONFIG_NAME: ${{ github.event.client_payload.config_file || github.event.inputs.config_file || 'auto' }}
 
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
-  UPLOAD_RELEASE: ${{ github.event.inputs.upload_release || 'true' }}
+  UPLOAD_RELEASE: ${{ github.event.client_payload.upload_release || github.event.inputs.upload_release || 'true' }}
   # 复用工具链：true = 工具链没变就吃缓存（默认）；false = 忽略缓存强制重编工具链
-  REUSE_TOOLCHAIN: ${{ github.event.inputs.reuse_toolchain || 'true' }}
+  REUSE_TOOLCHAIN: ${{ github.event.client_payload.reuse_toolchain || github.event.inputs.reuse_toolchain || 'true' }}
 
   TZ: Asia/Shanghai
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true

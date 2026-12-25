@@ -34,16 +34,34 @@ if [ -f "$CFG" ]; then
   # 兼容旧格式 option timezone
   sed -i "s/option timezone.*/option timezone 'CST-8'/" "$CFG"
   sed -i "s/option zonename.*/option zonename 'Asia\/Shanghai'/" "$CFG"
-  # NTP 默认服务器改为三个国内地址
-  sed -i "s/add_list system.ntp.server='time.apple.com'/add_list system.ntp.server='ntp.aliyun.com'/" "$CFG"
-  sed -i "s/add_list system.ntp.server='time1.google.com'/add_list system.ntp.server='ntp.tencent.com'/" "$CFG"
-  sed -i "s/add_list system.ntp.server='time.cloudflare.com'/add_list system.ntp.server='cn.pool.ntp.org'/" "$CFG"
-  sed -i "/add_list system.ntp.server='pool.ntp.org'/d" "$CFG"
-  if ! grep -q "timezone='CST-8'" "$CFG" || ! grep -q "ntp.server='ntp.aliyun.com'" "$CFG"; then
-    echo "::error::config_generate 默认时区/NTP 替换失败，请检查上游格式是否变化"
+
+  # NTP 默认服务器改为三个国内地址。上游不同树初始值不同，两套都兼容：
+  #   crysister 树：time.apple.com / time1.google.com / time.cloudflare.com / pool.ntp.org
+  #   lyq1996  树：0.openwrt.pool.ntp.org / 1 / 2 / 3 .openwrt.pool.ntp.org
+  sed -i \
+    -e "s/add_list system.ntp.server='time.apple.com'/add_list system.ntp.server='ntp.aliyun.com'/" \
+    -e "s/add_list system.ntp.server='time1.google.com'/add_list system.ntp.server='ntp.tencent.com'/" \
+    -e "s/add_list system.ntp.server='time.cloudflare.com'/add_list system.ntp.server='cn.pool.ntp.org'/" \
+    -e "s/add_list system.ntp.server='0.openwrt.pool.ntp.org'/add_list system.ntp.server='ntp.aliyun.com'/" \
+    -e "s/add_list system.ntp.server='1.openwrt.pool.ntp.org'/add_list system.ntp.server='ntp.tencent.com'/" \
+    -e "s/add_list system.ntp.server='2.openwrt.pool.ntp.org'/add_list system.ntp.server='cn.pool.ntp.org'/" \
+    "$CFG"
+  # 删除上游多余的初始 NTP 项
+  sed -i \
+    -e "/add_list system.ntp.server='pool.ntp.org'/d" \
+    -e "/add_list system.ntp.server='3.openwrt.pool.ntp.org'/d" \
+    "$CFG"
+
+  # 校验：时区必须成功替换（关键）；NTP 替换失败只告警，避免上游改格式导致整条流水线中断
+  if ! grep -q "timezone='CST-8'" "$CFG"; then
+    echo "::error::config_generate 默认时区替换失败，请检查上游格式是否变化"
     exit 1
   fi
-  echo "✅ config_generate 默认时区 -> CST-8 / Asia/Shanghai，NTP -> ntp.aliyun.com / ntp.tencent.com / cn.pool.ntp.org"
+  if grep -q "ntp.server='ntp.aliyun.com'" "$CFG"; then
+    echo "✅ config_generate 默认时区 -> CST-8 / Asia/Shanghai，NTP -> ntp.aliyun.com / ntp.tencent.com / cn.pool.ntp.org"
+  else
+    echo "::warning::config_generate NTP 未按预期替换（上游格式可能已变化），已跳过，不影响编译"
+  fi
 else
   echo "::warning::未找到 $CFG，跳过默认值修改"
 fi
